@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Which Data Approach Will You Use?</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #f5f5f5;
+      --card-bg: #ffffff;
+      --border-subtle: #e5e7eb;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --success: #16a34a;
+      --success-soft: #ecfdf3;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --radius-lg: 14px;
+      --radius-pill: 999px;
+      --shadow-soft: 0 4px 18px rgba(0, 0, 0, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      padding: 1rem;
+      background: var(--bg);
+      color: var(--text-main);
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 1rem;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-soft);
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      margin: 0 0 0.3rem;
+    }
+
+    .subtitle {
+      font-size: 0.93rem;
+      color: var(--text-muted);
+      margin-bottom: 0.9rem;
+    }
+
+    .intro-box {
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: #f9fafb;
+      padding: 0.85rem 0.95rem;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+    }
+
+    .intro-emoji {
+      font-size: 1.2rem;
+      margin-right: 0.35rem;
+    }
+
+    .intro-box ul {
+      margin: 0.35rem 0 0.15rem;
+      padding-left: 1.1rem;
+      font-size: 0.88rem;
+    }
+
+    .center {
+      text-align: center;
+    }
+
+    button {
+      border: none;
+      padding: 0.55rem 1.05rem;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    button.primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    button.secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.7rem;
+      margin-bottom: 0.8rem;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.8rem;
+      border: 1px solid var(--border-subtle);
+      background: #f9fafb;
+    }
+
+    .badge-emoji {
+      font-size: 1rem;
+    }
+
+    .score-chip {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: 1.6fr 2.1fr;
+      gap: 0.9rem;
+      align-items: flex-start;
+    }
+
+    @media (max-width: 900px) {
+      .board {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: #f9fafb;
+      padding: 0.8rem;
+      font-size: 0.9rem;
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-weight: 600;
+      margin-bottom: 0.2rem;
+    }
+
+    .panel-title .emoji {
+      font-size: 1.1rem;
+    }
+
+    .panel-subtext {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .scenario-box {
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: #ffffff;
+      padding: 0.7rem;
+      font-size: 0.88rem;
+      line-height: 1.4;
+      position: relative;
+    }
+
+    .scenario-label {
+      position: absolute;
+      top: -0.55rem;
+      left: 0.7rem;
+      background: #ffffff;
+      padding: 0 0.4rem;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .scenario-context {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.4rem;
+    }
+
+    .approach-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-top: 0.2rem;
+    }
+
+    .approach-card {
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: #ffffff;
+      padding: 0.55rem 0.7rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.45rem;
+      font-size: 0.88rem;
+      transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .approach-card.correct {
+      border-color: var(--success);
+      background: var(--success-soft);
+    }
+
+    .approach-card.incorrect {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .approach-card.selected:not(.correct):not(.incorrect) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.12);
+    }
+
+    .approach-icon {
+      font-size: 1.1rem;
+      margin-top: 0.05rem;
+    }
+
+    .approach-body {
+      display: flex;
+      flex-direction: column;
+      gap: 0.1rem;
+      flex: 1;
+    }
+
+    .approach-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .approach-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .approach-checkbox {
+      margin-top: 0.2rem;
+    }
+
+    .bottom-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.7rem;
+      margin-top: 0.9rem;
+      flex-wrap: wrap;
+    }
+
+    .feedback-box {
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: #f9fafb;
+      padding: 0.6rem 0.75rem;
+      font-size: 0.84rem;
+      flex: 1;
+      min-width: 260px;
+    }
+
+    .feedback-title {
+      font-weight: 600;
+      margin-bottom: 0.2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .feedback-title .emoji {
+      font-size: 1rem;
+    }
+
+    .feedback-text {
+      font-size: 0.84rem;
+    }
+
+    .controls {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .hint-text {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section id="intro-screen">
+      <h1>Which Data Approach Will You Use?</h1>
+      <p class="subtitle">
+        Practice choosing the most appropriate <strong>data approach</strong> (or combination of approaches)
+        for different peacebuilding scenarios.
+      </p>
+
+      <div class="intro-box">
+        <div><span class="intro-emoji">📊</span><strong>Premise:</strong></div>
+        <p>
+          The Peace Impact Framework uses three main ways of working with data: lived experience data,
+          aligned measures, and reflection & learning. In the full framework these relate to different pillars,
+          but in practice they are simply <strong>data approaches</strong> you can combine when needed.
+        </p>
+        <div><span class="intro-emoji">🎮</span><strong>Your task:</strong></div>
+        <ul>
+          <li>Read the scenario about a peacebuilding project or question.</li>
+          <li>Select which data approach(es) you would use to assess impact.</li>
+          <li>Some scenarios call for <strong>one</strong> approach; others need <strong>two working together</strong>.</li>
+        </ul>
+        <p style="margin-top:0.35rem;font-size:0.84rem;color:var(--text-muted);">
+          Think about what each approach is best at: depth and local meaning, comparability across places,
+          or surfacing intended and unintended outcomes.
+        </p>
+        <div class="center" style="margin-top:0.6rem;">
+          <button class="primary" id="start-btn">Start game</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="game-screen" class="hidden">
+      <div class="top-row">
+        <div class="badge">
+          <span class="badge-emoji">🧠</span>
+          <span>Scenario <span id="scenario-number">1</span> of <span id="scenario-total">6</span></span>
+        </div>
+        <div class="badge">
+          <span class="badge-emoji">⭐</span>
+          <span class="score-chip" id="score-chip">Score: 0 / 0</span>
+        </div>
+      </div>
+
+      <div class="board">
+        <div class="panel">
+          <div class="panel-title">
+            <span class="emoji">📋</span>
+            <span>Scenario</span>
+          </div>
+          <div class="panel-subtext">
+            Read what the team is trying to understand. Then decide which data approach(es) you would use.
+          </div>
+
+          <div class="scenario-box">
+            <div class="scenario-label">Project context</div>
+            <div id="scenario-text"></div>
+            <div class="scenario-context" id="scenario-question"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">
+            <span class="emoji">🧩</span>
+            <span>Select data approaches</span>
+          </div>
+          <div class="panel-subtext">
+            You may choose one or more approaches. A fully correct answer matches all of the approaches
+            that best fit the scenario.
+          </div>
+
+          <div class="approach-list" id="approach-list">
+            <!-- approaches injected by JS -->
+          </div>
+          <div class="hint-text">
+            Tip: Ask yourself, “Do we need local meaning? Comparability across places? Or rich stories of change?”
+          </div>
+        </div>
+      </div>
+
+      <div class="bottom-row">
+        <div class="feedback-box" id="feedback-box">
+          <div class="feedback-title">
+            <span class="emoji" id="feedback-emoji">💡</span>
+            <span id="feedback-title-text">Make your selection to see feedback.</span>
+          </div>
+          <div class="feedback-text" id="feedback-text">
+            Choose the data approach or combination of approaches you would use. Then click <strong>Check answer</strong>.
+          </div>
+        </div>
+
+        <div class="controls">
+          <button class="secondary" id="restart-btn">Restart</button>
+          <button class="primary" id="check-btn">Check answer</button>
+          <button class="primary" id="next-btn" disabled>Next scenario</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const approaches = [
+      {
+        id: "lived_experience",
+        icon: "🗣️",
+        label: "Lived Experience Data",
+        desc:
+          "Deep stories, perceptions, and local definitions from people most affected (e.g. open questions, community workshops)."
+      },
+      {
+        id: "aligned_measures",
+        icon: "📏",
+        label: "Aligned Measures",
+        desc:
+          "Standardized indicators that can be compared across sites and countries (e.g. the PIF aligned indicator set)."
+      },
+      {
+        id: "reflection_learning",
+        icon: "🔍",
+        label: "Reflection & Learning",
+        desc:
+          "Outcome harvesting, expert observations, and sense-making to capture intended and unintended changes."
+      }
+    ];
+
+    const scenarios = [
+      // 1. Hyper-local new context – Lived Experience only
+      {
+        id: "s1",
+        text:
+          "Your organization is starting a project in a remote border region where you have never worked before. " +
+          "The communities speak a local language with few written materials and have very specific experiences of safety that " +
+          "are not well captured in national surveys.",
+        question:
+          "Which data approach will help you understand how people in this specific place define safety, trust, and peace in their own words?",
+        correct: ["lived_experience"],
+        explanation:
+          "In a new, highly specific context, you first need to understand how people locally define peace, safety, and trust. " +
+          "Lived Experience Data (Grounded Accountability) is best suited for surfacing local meanings and priorities before trying to generalize."
+      },
+      // 2. Cross-country donor report – Aligned + Reflection
+      {
+        id: "s2",
+        text:
+          "A donor is funding similar peacebuilding projects in six countries and wants to see progress on trust in government institutions " +
+          "for women and men across all locations. They also ask to understand any unexpected positive or negative outcomes emerging from the work.",
+        question:
+          "Which combination of data approaches will let you both report comparable numbers to the donor and surface unexpected changes?",
+        correct: ["aligned_measures", "reflection_learning"],
+        explanation:
+          "Aligned Measures provide the comparable indicators on trust across all countries. Reflection & Learning approaches, " +
+          "such as outcome harvesting and expert observations, help you identify and interpret unexpected outcomes behind the numbers."
+      },
+      // 3. Community dialogue design – Lived Experience + Reflection
+      {
+        id: "s3",
+        text:
+          "A local team is designing a series of community dialogues in an area recovering from recent violence. They want to ensure the " +
+          "dialogues respond to what people are actually worried about, and they also hope to learn what kinds of changes communities notice " +
+          "as the dialogues unfold.",
+        question:
+          "Which data approaches will help them both design relevant dialogues and learn from emerging outcomes?",
+        correct: ["lived_experience", "reflection_learning"],
+        explanation:
+          "Lived Experience Data helps the team hear directly from community members about their concerns and priorities. " +
+          "Reflection & Learning approaches help track and interpret the outcomes of the dialogue process over time."
+      },
+      // 4. National strategy comparison – Aligned Measures only
+      {
+        id: "s4",
+        text:
+          "An INGO is developing a global learning brief that compares levels of social cohesion and agency among youth in four different countries. " +
+          "They need data that can be shown on the same graphs and interpreted side by side.",
+        question:
+          "Which data approach should they prioritize to make valid comparisons across all four countries?",
+        correct: ["aligned_measures"],
+        explanation:
+          "To compare trends across multiple countries, the team needs standardized indicators that measure the same construct in each place. " +
+          "Aligned Measures are designed specifically for this type of cross-context comparison."
+      },
+      // 5. Midline review of a long project – All three
+      {
+        id: "s5",
+        text:
+          "After three years of a large peacebuilding program, the donor has requested a midline review. They want to know: " +
+          "How have key indicators moved? What do communities say has changed? And what kinds of outcomes (intended or not) are emerging " +
+          "that were not in the original logframe.",
+        question:
+          "Which combination of data approaches will give the most complete picture of progress and learning?",
+        correct: ["lived_experience", "aligned_measures", "reflection_learning"],
+        explanation:
+          "Aligned Measures show movement on shared indicators. Lived Experience Data reveals how communities perceive change and what matters to them. " +
+          "Reflection & Learning surfaces complex, unintended, and higher-level outcomes that numbers alone might miss."
+      },
+      // 6. Quick check on program performance – Aligned + Lived
+      {
+        id: "s6",
+        text:
+          "A country office needs a quick check on whether a new youth peacebuilding program is on track. They want to see early shifts in " +
+          "youth feelings of safety and agency in target communities and understand why those shifts may be happening.",
+        question:
+          "Which approaches will let them see both early indicator movement and the stories behind it?",
+        correct: ["aligned_measures", "lived_experience"],
+        explanation:
+          "Aligned Measures provide an early quantitative signal on safety and agency. Lived Experience Data provides qualitative insights " +
+          "into why youth feel the way they do and how the program is influencing their experiences."
+      }
+    ];
+
+    // DOM references
+    const introScreen = document.getElementById("intro-screen");
+    const gameScreen = document.getElementById("game-screen");
+    const startBtn = document.getElementById("start-btn");
+    const restartBtn = document.getElementById("restart-btn");
+    const checkBtn = document.getElementById("check-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const scoreChipEl = document.getElementById("score-chip");
+    const scenarioNumberEl = document.getElementById("scenario-number");
+    const scenarioTotalEl = document.getElementById("scenario-total");
+    const scenarioTextEl = document.getElementById("scenario-text");
+    const scenarioQuestionEl = document.getElementById("scenario-question");
+    const approachListEl = document.getElementById("approach-list");
+    const feedbackEmojiEl = document.getElementById("feedback-emoji");
+    const feedbackTitleTextEl = document.getElementById("feedback-title-text");
+    const feedbackTextEl = document.getElementById("feedback-text");
+    const feedbackBoxEl = document.getElementById("feedback-box");
+
+    scenarioTotalEl.textContent = scenarios.length.toString();
+
+    let currentIndex = 0;
+    let score = 0;
+    let hasChecked = false;
+    let selected = new Set();
+
+    function startGame() {
+      introScreen.classList.add("hidden");
+      gameScreen.classList.remove("hidden");
+      currentIndex = 0;
+      score = 0;
+      loadScenario();
+      updateScore();
+    }
+
+    function restartGame() {
+      currentIndex = 0;
+      score = 0;
+      loadScenario();
+      updateScore();
+    }
+
+    function loadScenario() {
+      const scenario = scenarios[currentIndex];
+      hasChecked = false;
+      selected = new Set();
+      nextBtn.disabled = true;
+
+      scenarioNumberEl.textContent = (currentIndex + 1).toString();
+      scenarioTextEl.textContent = scenario.text;
+      scenarioQuestionEl.textContent = scenario.question;
+
+      // Reset feedback
+      feedbackEmojiEl.textContent = "💡";
+      feedbackTitleTextEl.textContent = "Make your selection to see feedback.";
+      feedbackTextEl.textContent =
+        "Choose the data approach or combination of approaches you would use. Then click \"Check answer.\"";
+
+      // Build approaches list
+      approachListEl.innerHTML = "";
+      approaches.forEach((ap) => {
+        const card = document.createElement("label");
+        card.className = "approach-card";
+        card.dataset.approachId = ap.id;
+
+        const icon = document.createElement("div");
+        icon.className = "approach-icon";
+        icon.textContent = ap.icon;
+
+        const body = document.createElement("div");
+        body.className = "approach-body";
+
+        const label = document.createElement("div");
+        label.className = "approach-label";
+        label.textContent = ap.label;
+
+        const desc = document.createElement("div");
+        desc.className = "approach-desc";
+        desc.textContent = ap.desc;
+
+        const checkboxWrapper = document.createElement("div");
+        checkboxWrapper.className = "approach-checkbox";
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.value = ap.id;
+
+        checkbox.addEventListener("change", () => {
+          if (checkbox.checked) {
+            selected.add(ap.id);
+            card.classList.add("selected");
+          } else {
+            selected.delete(ap.id);
+            card.classList.remove("selected");
+          }
+        });
+
+        checkboxWrapper.appendChild(checkbox);
+        body.appendChild(label);
+        body.appendChild(desc);
+        body.appendChild(checkboxWrapper);
+
+        card.appendChild(icon);
+        card.appendChild(body);
+
+        approachListEl.appendChild(card);
+      });
+    }
+
+    function setsEqual(a, b) {
+      if (a.size !== b.size) return false;
+      for (const val of a) {
+        if (!b.has(val)) return false;
+      }
+      return true;
+    }
+
+    function checkAnswer() {
+      if (hasChecked) return;
+
+      const scenario = scenarios[currentIndex];
+      const correctSet = new Set(scenario.correct);
+      const selectedSet = new Set(selected);
+
+      hasChecked = true;
+
+      // Mark correct/incorrect on cards
+      approaches.forEach((ap) => {
+        const card = approachListEl.querySelector(
+          `.approach-card[data-approach-id="${ap.id}"]`
+        );
+        if (!card) return;
+
+        const isCorrect = correctSet.has(ap.id);
+        const isSelected = selectedSet.has(ap.id);
+
+        card.classList.remove("correct", "incorrect", "selected");
+
+        if (isCorrect && isSelected) {
+          card.classList.add("correct");
+        } else if (!isCorrect && isSelected) {
+          card.classList.add("incorrect");
+        } else if (isCorrect && !isSelected) {
+          // leave neutral but the explanation will highlight missing pieces
+        }
+      });
+
+      const fullyCorrect = setsEqual(correctSet, selectedSet);
+
+      if (fullyCorrect) {
+        score++;
+        feedbackEmojiEl.textContent = "✅";
+        feedbackTitleTextEl.textContent = "Great match!";
+        feedbackTextEl.textContent = scenario.explanation;
+      } else if (selectedSet.size === 0) {
+        feedbackEmojiEl.textContent = "🤔";
+        feedbackTitleTextEl.textContent = "You didn’t select any approaches.";
+        feedbackTextEl.textContent =
+          "Try again by selecting at least one data approach. Think about what kind of evidence the team really needs.";
+      } else {
+        feedbackEmojiEl.textContent = "🔄";
+        feedbackTitleTextEl.textContent = "Partially right.";
+        feedbackTextEl.textContent =
+          scenario.explanation +
+          " Notice which approaches are highlighted as correct and which ones you chose that may not fit as well.";
+      }
+
+      updateScore();
+      nextBtn.disabled = currentIndex >= scenarios.length - 1;
+    }
+
+    function goToNextScenario() {
+      if (currentIndex < scenarios.length - 1) {
+        currentIndex++;
+        loadScenario();
+      }
+    }
+
+    function updateScore() {
+      scoreChipEl.textContent = `Score: ${score} / ${currentIndex}`;
+    }
+
+    // Event listeners
+    startBtn.addEventListener("click", startGame);
+    restartBtn.addEventListener("click", restartGame);
+    checkBtn.addEventListener("click", checkAnswer);
+    nextBtn.addEventListener("click", goToNextScenario);
+  </script>
+</body>
+</html>
